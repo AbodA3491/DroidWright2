@@ -71,6 +71,7 @@ class BootAutomationWorker(
         }
 
         ScriptRepository.initialize(applicationContext)
+        UIAutomatorEngine.initialize(applicationContext)
 
         val serviceReady = withTimeoutOrNull(90_000L) {
             while (!com.tas33n.droidwright.service.AutomationAccessibilityService.isConnected()) {
