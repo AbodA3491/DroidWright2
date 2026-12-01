@@ -61,6 +61,36 @@ return { status: "ok", note: "Task completed" };
 return { status: "error", note: "Failed to find element" };
 ```
 
+## Run scripts after device reboot
+
+DroidWright can run selected scripts after Android finishes booting.
+
+1. Open DroidWright and go to the Home tab.
+2. Enable **Run scripts after reboot**.
+3. In the header of each script you want to run automatically, add:
+   `// @runOnBoot true`
+4. Save the script. Mark only scripts that are safe to run unattended.
+
+Example:
+
+```javascript
+// ==DroidScript==
+// @id              daily-startup
+// @name            Daily Startup
+// @description     Runs automatically after device reboot.
+// @runOnBoot       true
+// ==/DroidScript==
+
+function droidRun(ctx) {
+  log("Startup script running");
+  return { status: "ok", note: "Startup complete" };
+}
+```
+
+Startup scripts run sequentially after a short boot delay. DroidWright waits for its accessibility service to reconnect before executing them. If the service is unavailable, the scheduled work is retried.
+
+**Android limitation:** Android restricts apps from opening their own activities while running in the background. Therefore, this feature runs the selected scripts without forcibly opening the DroidWright screen. The device must have been unlocked after reboot, DroidWright's accessibility service must remain enabled, and the global startup switch must be on.
+
 ## Defining Target Apps
 
 **Important**: You must define package names directly in your script. There is no profile system - keep it simple!
