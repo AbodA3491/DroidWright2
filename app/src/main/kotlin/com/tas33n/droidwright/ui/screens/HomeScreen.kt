@@ -50,6 +50,7 @@ import com.tas33n.droidwright.data.models.LogEntry
 import com.tas33n.droidwright.data.models.LogLevel
 import com.tas33n.droidwright.data.models.PermissionOverview
 import com.tas33n.droidwright.domain.UIAutomatorEngine
+import com.tas33n.droidwright.service.BootAutomationSettings
 
 @Composable
 fun HomeScreen(
@@ -84,6 +85,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { StatusCard(isRunning, currentTask) }
+        item { BootAutomationCard() }
         
         item {
             Text(
@@ -116,6 +118,64 @@ fun HomeScreen(
                 Spacer(Modifier.width(8.dp))
                 Text("View Console Logs")
             }
+        }
+    }
+}
+
+@Composable
+private fun BootAutomationCard() {
+    val context = LocalContext.current
+    val preferences = remember {
+        context.getSharedPreferences(
+            BootAutomationSettings.PREFS_NAME,
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+    var enabled by remember {
+        mutableStateOf(preferences.getBoolean(BootAutomationSettings.KEY_ENABLED, false))
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Run scripts after reboot",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "Wait for Android and the accessibility service, then run opted-in scripts.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = { checked ->
+                        enabled = checked
+                        preferences.edit()
+                            .putBoolean(BootAutomationSettings.KEY_ENABLED, checked)
+                            .apply()
+                    }
+                )
+            }
+            Text(
+                "To select a script, add // @runOnBoot true inside its DroidScript header. " +
+                    "Scripts run one at a time. Android does not allow apps to force-open their UI after reboot.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
